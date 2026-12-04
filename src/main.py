@@ -1,4 +1,3 @@
-
 import sys
 from pathlib import Path
 
@@ -33,42 +32,44 @@ def print_cycles(cycles):
         print(" -> ".join(cycle))
 
 
+def print_branch(package, prefix, is_last, active_path, graph):
+    """Рекурсивно выводит ветку дерева зависимостей."""
+    branch = "\\-- " if is_last else "|-- "
+    print(prefix + branch + package)
+
+    if package in active_path:
+        return
+
+    dependencies = graph.get(package, [])
+    next_prefix = prefix + ("    " if is_last else "|   ")
+    next_path = active_path + [package]
+
+    for index, dependency in enumerate(dependencies):
+        is_last_dependency = index == len(dependencies) - 1
+
+        if dependency in next_path:
+            cycle_branch = (
+                "\\-- " if is_last_dependency else "|-- "
+            )
+            print(
+                next_prefix
+                + cycle_branch
+                + dependency
+                + " (cycle)"
+            )
+            continue
+
+        print_branch(
+            dependency,
+            next_prefix,
+            is_last_dependency,
+            next_path,
+            graph,
+        )
+
+
 def print_ascii_tree(root_package, graph):
     """Выводит граф зависимостей в виде ASCII-дерева."""
-
-    def print_branch(package, prefix, is_last, active_path):
-        branch = "\\-- " if is_last else "|-- "
-        print(prefix + branch + package)
-
-        if package in active_path:
-            return
-
-        dependencies = graph.get(package, [])
-        next_prefix = prefix + ("    " if is_last else "|   ")
-        next_path = active_path + [package]
-
-        for index, dependency in enumerate(dependencies):
-            is_last_dependency = index == len(dependencies) - 1
-
-            if dependency in next_path:
-                cycle_branch = (
-                    "\\-- " if is_last_dependency else "|-- "
-                )
-                print(
-                    next_prefix
-                    + cycle_branch
-                    + dependency
-                    + " (cycle)"
-                )
-                continue
-
-            print_branch(
-                dependency,
-                next_prefix,
-                is_last_dependency,
-                next_path,
-            )
-
     print("\nДерево зависимостей:")
     print(root_package)
 
@@ -80,8 +81,8 @@ def print_ascii_tree(root_package, graph):
             "",
             index == len(dependencies) - 1,
             [root_package],
+            graph,
         )
-
 
 
 def create_test_dependency_provider(config):

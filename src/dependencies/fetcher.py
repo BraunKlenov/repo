@@ -1,4 +1,3 @@
-
 import json
 import re
 from urllib.error import HTTPError, URLError
@@ -49,6 +48,24 @@ def fetch_metadata(repo_url):
         ) from error
 
 
+def is_valid_requirement(requirement):
+    """Проверяет обязательную зависимость."""
+    if not isinstance(requirement, str):
+        return False
+
+    marker = requirement.partition(";")[2]
+
+    if OPTIONAL_EXTRA_PATTERN.search(marker):
+        return False
+
+    if not REQUIREMENT_PATTERN.match(requirement):
+        raise ValueError(
+            f"Некорректная запись зависимости: {requirement}"
+        )
+
+    return True
+
+
 def extract_direct_dependencies(metadata):
     """Извлекает прямые обязательные зависимости из метаданных."""
     try:
@@ -65,25 +82,11 @@ def extract_direct_dependencies(metadata):
             "Поле requires_dist имеет неверный формат."
         )
 
-    dependencies = []
-
-    for requirement in requirements:
-        if not isinstance(requirement, str):
-            continue
-
-        marker = requirement.partition(";")[2]
-
-        if OPTIONAL_EXTRA_PATTERN.search(marker):
-            continue
-
-        if not REQUIREMENT_PATTERN.match(requirement):
-            raise ValueError(
-                f"Некорректная запись зависимости: {requirement}"
-            )
-
-        dependencies.append(requirement.strip())
-
-    return dependencies
+    return [
+        requirement.strip()
+        for requirement in requirements
+        if is_valid_requirement(requirement)
+    ]
 
 
 def get_direct_dependencies(repo_url):
