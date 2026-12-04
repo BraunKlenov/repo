@@ -110,9 +110,9 @@ def validate_repository_mode(repo, test_mode):
     validator(repo)
 
 
-def add_arguments(parser):
-    """Добавление аргументов командной строки."""
-    arguments = [
+def get_arguments():
+    """Получение описания аргументов командной строки."""
+    return [
         (
             "--package",
             {
@@ -162,7 +162,10 @@ def add_arguments(parser):
         ),
     ]
 
-    for name, options in arguments:
+
+def add_arguments(parser):
+    """Добавление аргументов командной строки."""
+    for name, options in get_arguments():
         parser.add_argument(name, **options)
 
 

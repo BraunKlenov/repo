@@ -7,6 +7,8 @@ from urllib.parse import quote, urlsplit, urlunsplit
 REQUEST_TIMEOUT = 10
 USER_AGENT = "DependencyVisualizer/1.0"
 
+MIN_REPOSITORY_PATH_PARTS = 2
+
 REQUIREMENT_PATTERN = re.compile(
     r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)"
 )
@@ -115,7 +117,10 @@ def get_repository_base(repo_url):
     path = parsed_url.path.rstrip("/")
     parts = path.split("/")
 
-    if len(parts) >= 2 and parts[-1] == "json":
+    if (
+        len(parts) >= MIN_REPOSITORY_PATH_PARTS
+        and parts[-1] == "json"
+    ):
         path = "/".join(parts[:-2])
 
     return urlunsplit((
